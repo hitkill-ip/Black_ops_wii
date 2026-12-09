@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blackops.recomp.data.AppState
 import com.blackops.recomp.data.GameVerifier
+import com.blackops.recomp.data.RecompEngine
 import com.blackops.recomp.data.Prefs
 import com.blackops.recomp.data.VerifyResult
 import kotlinx.coroutines.delay
