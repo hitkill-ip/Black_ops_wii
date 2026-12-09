@@ -10,8 +10,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v3
-      - run: chmod +x gradlew || true
-      - run: ./gradlew assembleDebug || ./gradlew :app:assembleDebug
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
