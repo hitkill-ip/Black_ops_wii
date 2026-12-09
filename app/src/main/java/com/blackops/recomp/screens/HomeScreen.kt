@@ -26,6 +26,7 @@ import com.blackops.recomp.data.RecompEngine
 import com.blackops.recomp.data.Prefs
 import com.blackops.recomp.data.VerifyResult
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable
@@ -49,7 +50,7 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
         context.contentResolver.takePersistableUriPermission(
             uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
         )
-        scope.launch {
+        scope.launch(Dispatchers.IO) {
             prefs.setFolder(uri.toString())
             error = null
             verifying = true
