@@ -5,6 +5,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import java.io.File
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,10 +38,11 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var recompRunning by remember { mutableStateOf(false) }
     var recompProgress by remember { mutableStateOf(0) }
+    var selectedFile by remember { mutableStateOf<File?>(null) }
 
     val verified = state.verifiedSha1 != null
 
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
         context.contentResolver.takePersistableUriPermission(
             uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -50,9 +52,11 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
             error = null
             verifying = true
             verifyProgress = 0f
-            val file = GameVerifier.findRvz(context, uri)
-            if (file == null) {
-                error = "Nenhum arquivo .rvz encontrado na pasta."
+            val file = File(context.cacheDir, "game.rvz")
+                    selectedFile = file
+                    context.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+            if (!file.exists()) {
+                error = "Não consegui ler o arquivo."
             } else {
                 when (val r = GameVerifier.verify(context, file) { verifyProgress = it }) {
                     is VerifyResult.Ok -> prefs.setVerified(r.sha1)
@@ -82,7 +86,7 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
         Text("Use apenas sua cópia original.", color = MaterialTheme.colorScheme.secondary)
         Spacer(Modifier.height(8.dp))
 
-        Button(onClick = { picker.launch(null) }, enabled = !verifying && !recompRunning,
+        Button(onClick = { picker.launch(arrayOf("*/*")) }, enabled = !verifying && !recompRunning,
             modifier = Modifier.fillMaxWidth(0.8f)) {
             Text("Selecionar arquivos do jogo")
         }
@@ -101,7 +105,9 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
             onClick = {
                 scope.launch {
                     recompRunning = true
-                    for (i in 0..100) { recompProgress = i; delay(40) }
+                    val f = selectedFile
+                        if (f == null) { error = "Selecione o jogo primeiro"; recompRunning = false; return@launch }
+                        RecompEngine.start(f) { prog -> recompProgress = prog }
                     prefs.setRecompStatus("DONE")
                     recompRunning = false
                 }
