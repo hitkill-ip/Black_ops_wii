@@ -59,7 +59,7 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
             if (!file.exists()) {
                 error = "Não consegui ler o arquivo."
             } else {
-                when (val r = GameVerifier.verify(context, file) { verifyProgress = it }) {
+                when (val r = GameVerifier.verify(context, DocumentFile.fromFile(file)) { verifyProgress = it }) {
                     is VerifyResult.Ok -> prefs.setVerified(r.sha1)
                     is VerifyResult.Fail -> { prefs.setVerified(null); error = r.message }
                 }
