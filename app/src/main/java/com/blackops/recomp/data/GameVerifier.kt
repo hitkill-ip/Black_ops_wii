@@ -27,8 +27,8 @@ object GameVerifier {
     /** Preencha com o(s) SHA-1 do SEU arquivo RVZ para checagem estrita. Vazio = só checa Game ID/região. */
     val KNOWN_SHA1: Set<String> = emptySet()
 
-    // Game ID de Black Ops (Wii) USA: SBK + 'E' (região NTSC-U) + publisher.
-    private const val ID_PREFIX = "SBK"
+    // Game ID de Black Ops (Wii) USA: SC7 + 'E' (região NTSC-U) + publisher.
+    private const val ID_PREFIX = "SC7"
     private const val REGION_USA = 'E'
 
     suspend fun findRvz(context: Context, treeUri: Uri): DocumentFile? = withContext(Dispatchers.IO) {
